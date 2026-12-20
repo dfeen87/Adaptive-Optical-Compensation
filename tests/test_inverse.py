@@ -88,6 +88,16 @@ class InverseTests(unittest.TestCase):
         big = Model((1e308, 0, 0, 0, 0))
         self.assertEqual(solve(big, (1.2, .2)).status, "numerical_failure")
 
+    def test_zero_residual_at_two_radii(self):
+        c = (-9/32, 1/32, 0, 0, 0)
+        m = Model(c, radius=1)
+        self.assertEqual(m.simple_margin, Q(5, 32))
+        w = (.75, 0)
+        self.assertEqual(forward(c, (1, 0)), w)
+        self.assertEqual(forward(c, (2, 0)), w)
+        self.assertEqual(check(m, w, (1, 0)), ("certified", Q(0)))
+        self.assertEqual(check(m, w, (2, 0)), ("outside_disk", None))
+
     def test_exterior_newton_root(self):
         m = Model((.28, 0, -.012, .06, .04))
         w = forward(m.coefficients, (1.249, 0))
