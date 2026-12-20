@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 title: "SPECS Optical Compensation Layer"
-version: "2.0.0"
-date-released: "2026-10-03"
+version: "2.1.0"
+date-released: "2026-12-20"
 authors:
   - family-names: "Feeney"
     given-names: "Don Michael"
@@ -9,11 +9,11 @@ authors:
     orcid: "https://orcid.org/0009-0003-1350-4160"
 
 abstract: >
-  A minimal, cross-language optical compensation pipeline providing Python
+  A dependency-light optical compensation reference pipeline with Python
   calibration, GLSL distortion-correction shaders, and a C++ runtime bridge.
-  Converts device/user calibration into projection matrices and shader
-  parameters, supports sensor-driven updates, and includes full tests and
-  canonical PAPER.md synchronization.
+  Version 2.1.0 adds an optional offline inverse solver, exact rational
+  existence and error checks on a declared source disk, and reproducible
+  synthetic benchmarks with independent numerical verification.
 
 keywords:
   - optical compensation
@@ -22,6 +22,9 @@ keywords:
   - C++ runtime bridge
   - distortion correction
   - SPECS pipeline
+  - certified inversion
+  - strong monotonicity
+  - validated numerics
 
 repository-code: "https://github.com/dfeen87/SPECS-Optical-Compensation-Layer"
 license: "MIT"

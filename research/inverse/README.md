@@ -2,7 +2,8 @@
 
 ## Stage 1. Scope and architecture
 
-This is an optional offline experiment against SPECS v2.0.0 at
+This optional offline experiment is included in SPECS v2.1.0. Its renderer
+baseline is SPECS v2.0.0 at
 6af955bb09fceb9dbad3bec448667d788a131efc. It has no renderer callbacks.
 The shader, calibration format and render bridge retain their existing behavior.
 All coordinates here are centered lens coordinates before texture sampling.

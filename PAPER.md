@@ -1,9 +1,9 @@
 # SPECS Optical Compensation Layer
 
-- **Version:** 2.0.0
+- **Version:** 2.1.0
 - **Author:** Don M. Feeney Jr.
 - **ORCID:** [0009-0003-1350-4160](https://orcid.org/0009-0003-1350-4160)
-- **DOI:** [10.5281/zenodo.22102285](https://doi.org/10.5281/zenodo.22102285)
+- **Original SPECS research DOI:** [10.5281/zenodo.22102285](https://doi.org/10.5281/zenodo.22102285)
 
 ## Abstract
 
@@ -12,7 +12,9 @@ for converting camera and lens calibration into GPU correction parameters. A
 standard-library-only Python module validates Brown–Conrady coefficients and
 camera transforms, then writes a JSON interchange file. A C++17 library reads
 that file, manages shader parameters, and exposes a callback-driven render loop.
-GLSL 3.30 shaders perform radial and tangential inverse mapping.
+GLSL 3.30 shaders apply a direct radial and tangential inverse approximation.
+Version 2.1.0 adds an optional offline research module for checked inverse
+calculation and numerical comparison without changing that runtime formula.
 
 The repository deliberately stops at the integration boundary. It does not
 provide a device SDK adapter, graphics-context creation, OpenGL function
@@ -112,6 +114,22 @@ included dynamically. Applications choose geometry and texture state
 appropriate to whether they need geometry correction, image resampling, or the
 combined reference behavior.
 
+### 3.1. Offline certified inversion
+
+The optional [inverse study](research/inverse/README.md) establishes a sufficient
+positive strong-monotonicity margin on a closed source disk by cubic Bernstein
+subdivision and rational arithmetic. A guarded Newton search proposes
+candidates. Exact squared residual and disk-containment checks then establish
+existence and uniqueness on the disk and bound the represented input's
+inverse-coordinate error. A nonpositive margin or unsuccessful search leaves
+the property unresolved. For positive-margin models, the outer image bound
+can also establish that a target has no preimage in the disk.
+
+The study derives its runtime formula from the pinned v2.0.0 BEDROCK revision.
+The solver and audit operate offline, independently of GLSL execution. See the
+[2.1.0 release notes](docs/RELEASE_2.1.0.md) for comparative evidence and
+qualification boundaries.
+
 ## 4. Native integration contract
 
 `specs::GraphicsApi` abstracts only the graphics operations used by the
@@ -197,5 +215,5 @@ ctest --test-dir build --output-on-failure
 python -m unittest discover -s tests -p 'test_*.py'
 ```
 
-Version 2.0.0 is declared by the CMake project, public C++ version constants,
+Version 2.1.0 is declared by the CMake project, public C++ version constants,
 the citation metadata, and the changelog.

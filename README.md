@@ -4,7 +4,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![C++17](https://img.shields.io/badge/C%2B%2B-17-00599C.svg)](CMakeLists.txt)
 [![Python 3](https://img.shields.io/badge/Python-3-3776AB.svg)](distortion_model.py)
-[![Version](https://img.shields.io/badge/version-2.0.0-blue.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-2.1.0-blue.svg)](CHANGELOG.md)
 
 ## About
 
@@ -28,6 +28,7 @@ interfaces that an application can adapt to its own runtime.
 - Per-frame eye-offset updates with calibration refreshes only when required.
 - No required runtime framework, JSON library, or Python package.
 - Automated native and Python tests through GitHub Actions.
+- Optional offline certified inverse research and independent exact replay.
 
 ## Pipeline overview
 
@@ -48,11 +49,32 @@ Device calibration + eye pose
 Python validates the lens coefficients and camera parameters, forms a row-major
 4&times;4 projection matrix, and exports JSON. C++ loads that interchange file,
 uploads its static values, and updates dynamic eye offsets during the render loop.
-The shaders perform inverse radial and tangential correction in centered lens
-space before sampling the input frame.
+The shaders apply a direct radial and tangential inverse approximation in
+centered lens space before sampling the input frame.
 
 For the detailed design, mathematics, parameter mapping, and glossary, see
 [`PAPER.md`](PAPER.md).
+
+## Certified inversion research (v2.1.0)
+
+The optional offline solver under [research/inverse/](research/inverse/README.md)
+can certify that a target has a unique exact preimage within a declared source
+disk and that a returned coordinate meets a requested inverse-error bound. Its rational
+checker interprets finite binary64 parameters exactly. Unresolved cases remain
+explicit. The runtime GLSL correction and C++ integration are unchanged.
+
+From the repository root, using Python 3.10 or newer:
+
+```bash
+python -m research.inverse.study results --timing
+python -m research.inverse.audit results
+```
+
+The benchmark covers 216 synthetic calibrations and 2,550 manufactured targets
+from the 150 models with a positive subdivision margin. Five methods yield
+12,750 outputs. The results concern the declared mathematical model and software
+verification. Physical optical calibration and display performance remain
+unmeasured.
 
 ## Requirements
 
@@ -191,9 +213,11 @@ matrix values in column-major order by default.
 ├── src/
 │   ├── optical_compensation.cpp   # JSON loading, uniforms, and runtime loop
 │   └── perceptual_render_bridge.cpp # Embedded GLSL shader sources
+├── research/inverse/              # Offline solver, study, audit, and evidence
 ├── tests/
 │   ├── test_bridge.cpp            # Native bridge and validation tests
-│   └── test_distortion_model.py   # Python calibration tests
+│   ├── test_distortion_model.py   # Python calibration tests
+│   └── test_inverse.py            # Certified inverse regressions
 ├── CMakeLists.txt                 # C++17 library and test configuration
 ├── distortion_model.py            # Calibration, export, and sensor updates
 ├── LICENSE                        # MIT license
@@ -216,7 +240,9 @@ matrix values in column-major order by default.
 Contributions are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md) for the local
 workflow. Participation is governed by the [Code of Conduct](CODE_OF_CONDUCT.md),
 and vulnerabilities should follow the private process in [SECURITY.md](SECURITY.md).
-Release history is maintained in [CHANGELOG.md](CHANGELOG.md); the current engineering baseline is detailed in the [2.0.0 BEDROCK release notes](docs/RELEASE_2.0.0.md).
+Release history is maintained in [CHANGELOG.md](CHANGELOG.md). See the
+[2.1.0 Certified Inversion release notes](docs/RELEASE_2.1.0.md) and the
+[2.0.0 BEDROCK engineering baseline](docs/RELEASE_2.0.0.md).
 
 ## License
 

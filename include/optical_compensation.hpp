@@ -8,9 +8,9 @@
 namespace specs {
 
 inline constexpr unsigned versionMajor = 2;
-inline constexpr unsigned versionMinor = 0;
+inline constexpr unsigned versionMinor = 1;
 inline constexpr unsigned versionPatch = 0;
-inline constexpr const char* versionString = "2.0.0";
+inline constexpr const char* versionString = "2.1.0";
 
 using GlId = unsigned int;
 

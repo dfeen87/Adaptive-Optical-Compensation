@@ -208,9 +208,9 @@ void testFailClosedValidation() {
 }  // namespace
 
 int main() {
-    static_assert(specs::versionMajor == 2 && specs::versionMinor == 0 &&
+    static_assert(specs::versionMajor == 2 && specs::versionMinor == 1 &&
                   specs::versionPatch == 0);
-    require(std::string(specs::versionString) == "2.0.0", "runtime version matches release");
+    require(std::string(specs::versionString) == "2.1.0", "runtime version matches release");
     const std::string path = "test-calibration.json";
     try {
         testJsonBoundary(path);
