@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-title: "SPECS Optical Compensation Layer"
+title: "Adaptive Optical Compensation"
 version: "2.1.0"
 date-released: "2026-12-20"
 authors:
@@ -9,22 +9,23 @@ authors:
     orcid: "https://orcid.org/0009-0003-1350-4160"
 
 abstract: >
-  A dependency-light optical compensation reference pipeline with Python
-  calibration, GLSL distortion-correction shaders, and a C++ runtime bridge.
-  Version 2.1.0 adds an optional offline inverse solver, exact rational
-  existence and error checks on a declared source disk, and reproducible
-  synthetic benchmarks with independent numerical verification.
+  Research software for radial and tangential distortion, geometric
+  invariance, inverse approximation, and certified numerical inversion.
+  The implementation includes reference calibration and shader evaluation,
+  an offline inverse solver with exact rational existence and error checks
+  on a declared source disk, and reproducible synthetic experiments with
+  independent numerical verification.
 
 keywords:
   - optical compensation
-  - calibration engine
+  - geometric calibration
   - GLSL shaders
   - C++ runtime bridge
   - distortion correction
-  - SPECS pipeline
+  - inverse problems
   - certified inversion
   - strong monotonicity
   - validated numerics
 
-repository-code: "https://github.com/dfeen87/SPECS-Optical-Compensation-Layer"
+repository-code: "https://github.com/dfeen87/Adaptive-Optical-Compensation"
 license: "MIT"

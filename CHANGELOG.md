@@ -20,6 +20,10 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- Adopted Adaptive Optical Compensation as the current research repository
+  identity and revised the documentation to emphasize mathematical results,
+  computational evidence, and scope. Preserved historical publication titles,
+  archived revisions, and native C++ and CMake interfaces.
 - Synchronized the CMake package version, public C++ version constants,
   citation metadata, documentation, and version regression checks to 2.1.0.
 - Retained the v2.0.0 renderer, shader sources, calibration format, and native
@@ -64,4 +68,4 @@ compatibility, CI, architecture, and external-validation details.
 
 [2.0.0]: https://github.com/dfeen87/SPECS-Optical-Compensation-Layer/releases/tag/v2.0.0
 
-[2.1.0]: https://github.com/dfeen87/SPECS-Optical-Compensation-Layer/releases/tag/v2.1.0
+[2.1.0]: https://github.com/dfeen87/Adaptive-Optical-Compensation/releases/tag/v2.1.0

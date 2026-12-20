@@ -1,6 +1,7 @@
 # Contributing
 
-Thank you for helping improve the SPECS Optical Compensation Layer.
+Contributions to Adaptive Optical Compensation should include reproducible
+evidence for mathematical, numerical, or software claims.
 
 ## Development workflow
 

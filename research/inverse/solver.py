@@ -1,4 +1,4 @@
-"""Offline inverse of the SPECS polynomial. Standard library, Python 3.10+."""
+"""Offline inverse of a radial–tangential polynomial. Standard library, Python 3.10+."""
 from dataclasses import dataclass, field
 from fractions import Fraction as Q
 from math import hypot, isfinite, isqrt

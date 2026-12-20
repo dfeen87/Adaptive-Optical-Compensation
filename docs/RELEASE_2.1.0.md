@@ -1,14 +1,14 @@
-# SPECS Optical Compensation Layer 2.1.0 — Certified Inversion & Geometric Verification
+# Adaptive Optical Compensation 2.1.0 — Certified Inversion and Geometric Verification
 
 ## Overview
 
 Version 2.1.0 adds mathematical verification and reproducible offline inverse
-research to the SPECS architecture. It builds on the
-[2.0.0 BEDROCK engineering baseline](RELEASE_2.0.0.md) while preserving the
+research to the optical compensation framework. It builds on the
+[historical 2.0.0 engineering baseline](RELEASE_2.0.0.md) while preserving the
 calibration interface, host-owned rendering loop, existing public native API,
 and standalone and embedded GLSL shaders.
 
-## New capabilities
+## Mathematical and computational contributions
 
 - Certified lower bounds on the symmetric Jacobian through cubic Bernstein
   subdivision of the radial polynomials and a rational tangential norm bound.
@@ -54,10 +54,14 @@ Those timings describe one offline Python implementation on one host.
 
 ## Compatibility and versioning
 
-This is a backward-compatible minor version increment. Native clients can use
+The research repository adopts the name Adaptive Optical Compensation. The
+original SPECS publication title, DOI, pinned revisions and release history
+remain part of the research provenance. This is a backward-compatible minor
+version increment. Native clients can use
 the existing interfaces and CMake package name. The project, package metadata,
 public version constants, citation metadata, and changelog declare 2.1.0.
-The native shared-library major version remains 2. Historical source references
+The native shared-library major version remains 2. Existing C++ namespace
+and exported CMake package and target names are preserved. Historical source references
 remain pinned to the v2.0.0 renderer baseline and the inverse study checkpoint
 used to generate the manuscript evidence.
 
