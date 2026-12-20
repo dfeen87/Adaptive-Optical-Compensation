@@ -4,6 +4,34 @@ All notable changes to this project are documented in this file. The format is
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and releases
 follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.0] - 2026-12-20
+
+### Added
+
+- Optional standard-library Python inverse solver with guarded Newton search.
+- Exact rational certificates of existence, uniqueness on the declared source
+  disk, and inverse-coordinate error for represented inputs.
+- Cubic Bernstein subdivision bounds for radial–tangential model conditioning.
+- Comparative evidence from 216 synthetic calibrations and 12,750 method
+  outputs, including an independent rational audit, boundary and near-singular
+  controls, timing measurements, and deterministic replay instructions.
+- Regression tests for malformed inputs, altered witnesses, exhausted search,
+  out-of-domain roots, and exact zero-residual ambiguity.
+
+### Changed
+
+- Adopted Adaptive Optical Compensation as the current research repository
+  identity and revised the documentation to emphasize mathematical results,
+  computational evidence, and scope. Preserved historical publication titles,
+  archived revisions, and native C++ and CMake interfaces.
+- Synchronized the CMake package version, public C++ version constants,
+  citation metadata, documentation, and version regression checks to 2.1.0.
+- Retained the v2.0.0 renderer, shader sources, calibration format, and native
+  integration contract.
+
+See the [2.1.0 Certified Inversion release notes](docs/RELEASE_2.1.0.md) for
+scientific scope, results, and replay instructions.
+
 ## [2.0.0] - 2026-10-03
 
 ### Changed
@@ -39,3 +67,5 @@ compatibility, CI, architecture, and external-validation details.
 [1.0.0]: https://github.com/dfeen87/SPECS-Optical-Compensation-Layer/releases/tag/v1.0.0
 
 [2.0.0]: https://github.com/dfeen87/SPECS-Optical-Compensation-Layer/releases/tag/v2.0.0
+
+[2.1.0]: https://github.com/dfeen87/Adaptive-Optical-Compensation/releases/tag/v2.1.0

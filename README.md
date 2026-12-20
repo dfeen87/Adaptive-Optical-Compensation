@@ -1,26 +1,38 @@
-# SPECS Optical Compensation Layer
+# Adaptive Optical Compensation
 
-[![CI](https://github.com/dfeen87/SPECS-Optical-Compensation-Layer/actions/workflows/ci.yml/badge.svg)](https://github.com/dfeen87/SPECS-Optical-Compensation-Layer/actions/workflows/ci.yml)
+[![CI](https://github.com/dfeen87/Adaptive-Optical-Compensation/actions/workflows/ci.yml/badge.svg)](https://github.com/dfeen87/Adaptive-Optical-Compensation/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![C++17](https://img.shields.io/badge/C%2B%2B-17-00599C.svg)](CMakeLists.txt)
 [![Python 3](https://img.shields.io/badge/Python-3-3776AB.svg)](distortion_model.py)
-[![Version](https://img.shields.io/badge/version-2.0.0-blue.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-2.1.0-blue.svg)](CHANGELOG.md)
 
 ## About
 
-SPECS is a small, dependency-light reference implementation of an optical
-compensation pipeline. It turns device and user calibration data into a
-shader-ready interchange file, loads those values in a native application, and
-applies Brown&ndash;Conrady radial and tangential correction on the GPU.
+This research repository investigates adaptive geometric compensation for
+radial and tangential distortion. It contains a mathematical model, reference
+calibration and rendering implementations, an offline certified inverse solver,
+and reproducible computational experiments.
 
-The project intentionally does **not** prescribe a device SDK, windowing system,
-or OpenGL loader. Instead, the C++ layer exposes narrow graphics and pipeline
-interfaces that an application can adapt to its own runtime.
+The central research questions concern invertibility on a declared domain,
+inverse approximation error, sensitivity to viewing offsets and calibration
+changes, and the conditions under which a numerical inverse can be certified.
 
-> [!NOTE]
-> This repository is a reference implementation rather than a complete end-user application. The host application remains responsible for creating the OpenGL context, supplying frames and sensor data, and presenting rendered output. Beyond vision correction, the underlying software-defined calibration layer is designed to explore a broader possibility: dynamically correcting, enhancing, filtering, or spatially transforming the wearer’s visual environment in real time. 
+The rendering implementation uses a direct inverse approximation. The offline
+solver separately verifies existence, uniqueness and inverse-coordinate
+accuracy under explicit mathematical assumptions. The host application is
+responsible for graphics-context creation, frames, sensor data and presentation.
+Physical lens calibration, perceptual outcomes and device performance remain
+unmeasured.
 
-## Highlights
+## Research provenance
+
+The repository originated as the SPECS Optical Compensation Layer. Its
+[foundational research](https://doi.org/10.5281/zenodo.22102285) and historical
+release records retain their original titles. The current research identity
+covers the broader mathematical and computational investigation described in
+[PAPER.md](PAPER.md) and the [inverse study](research/inverse/README.md).
+
+## Components
 
 - Dependency-free Python calibration and atomic JSON export.
 - C++17 calibration loading and a callback-driven rendering loop.
@@ -28,6 +40,7 @@ interfaces that an application can adapt to its own runtime.
 - Per-frame eye-offset updates with calibration refreshes only when required.
 - No required runtime framework, JSON library, or Python package.
 - Automated native and Python tests through GitHub Actions.
+- Optional offline certified inverse research and independent exact replay.
 
 ## Pipeline overview
 
@@ -48,11 +61,33 @@ Device calibration + eye pose
 Python validates the lens coefficients and camera parameters, forms a row-major
 4&times;4 projection matrix, and exports JSON. C++ loads that interchange file,
 uploads its static values, and updates dynamic eye offsets during the render loop.
-The shaders perform inverse radial and tangential correction in centered lens
-space before sampling the input frame.
+The shaders apply a direct radial and tangential inverse approximation in
+centered lens space before sampling the input frame.
 
 For the detailed design, mathematics, parameter mapping, and glossary, see
 [`PAPER.md`](PAPER.md).
+
+## Certified inversion research (v2.1.0)
+
+The optional offline solver under [research/inverse/](research/inverse/README.md)
+can certify that a target has a unique exact preimage within a declared source
+disk and that a returned coordinate meets a requested inverse-error bound.
+Its rational checker interprets the represented binary64 parameters exactly.
+Unresolved cases remain
+explicit. The runtime GLSL correction and C++ integration are unchanged.
+
+From the repository root, using Python 3.10 or newer:
+
+```bash
+python -m research.inverse.study results --timing
+python -m research.inverse.audit results
+```
+
+The benchmark covers 216 synthetic calibrations and 2,550 manufactured targets
+from the 150 models with a positive subdivision margin. Five methods yield
+12,750 outputs. The results concern the declared mathematical model and software
+verification. Physical optical calibration and display performance remain
+unmeasured.
 
 ## Requirements
 
@@ -85,7 +120,9 @@ cmake --install build --prefix /your/install/prefix
 Downstream CMake projects can then use
 `find_package(SPECSOpticalCompensation 2 CONFIG REQUIRED)` and link the
 `SPECS::optical_compensation` target. The public header also exposes
-`specs::versionString` for runtime diagnostics.
+`specs::versionString` for runtime diagnostics. Existing C++ and CMake
+identifiers are retained for source and package compatibility following the
+repository rename.
 
 ### 2. Run the Python tests
 
@@ -169,8 +206,8 @@ matrix values in column-major order by default.
 
 - Texture coordinates are converted from `[0, 1]` UV space to centered `[-1, 1]`
   lens space before correction, then converted back before sampling.
-- The inverse radial term is clamped away from zero to avoid singular behavior
-  near the lens edge.
+- The shader denominator is bounded below by its arithmetic clamp. The clamp
+  does not establish invertibility or control the inverse approximation error.
 - Use clamp-to-border texture sampling when pixels outside the corrected source
   image should appear black.
 - Static calibration uniforms are rebound only when sensors report a calibration
@@ -191,9 +228,11 @@ matrix values in column-major order by default.
 ├── src/
 │   ├── optical_compensation.cpp   # JSON loading, uniforms, and runtime loop
 │   └── perceptual_render_bridge.cpp # Embedded GLSL shader sources
+├── research/inverse/              # Offline solver, study, audit, and evidence
 ├── tests/
 │   ├── test_bridge.cpp            # Native bridge and validation tests
-│   └── test_distortion_model.py   # Python calibration tests
+│   ├── test_distortion_model.py   # Python calibration tests
+│   └── test_inverse.py            # Certified inverse regressions
 ├── CMakeLists.txt                 # C++17 library and test configuration
 ├── distortion_model.py            # Calibration, export, and sensor updates
 ├── LICENSE                        # MIT license
@@ -208,15 +247,18 @@ matrix values in column-major order by default.
   `distortion_model.py`; it is not a general-purpose JSON parser.
 - The library does not create a graphics context, own a window, load OpenGL
   functions, acquire device frames, or control frame presentation.
-- Calibration quality, physical lens characterization, and hardware safety remain
-  the integrator's responsibility.
+- Mathematical certificates apply only to the represented polynomial inputs
+  and declared domain. Optical calibration, perceptual validation, hardware
+  safety and deployment remain separate obligations.
 
 ## Project policies
 
 Contributions are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md) for the local
 workflow. Participation is governed by the [Code of Conduct](CODE_OF_CONDUCT.md),
 and vulnerabilities should follow the private process in [SECURITY.md](SECURITY.md).
-Release history is maintained in [CHANGELOG.md](CHANGELOG.md); the current engineering baseline is detailed in the [2.0.0 BEDROCK release notes](docs/RELEASE_2.0.0.md).
+Release history is maintained in [CHANGELOG.md](CHANGELOG.md). See the
+[2.1.0 Certified Inversion release notes](docs/RELEASE_2.1.0.md) and the
+[2.0.0 BEDROCK engineering baseline](docs/RELEASE_2.0.0.md).
 
 ## License
 

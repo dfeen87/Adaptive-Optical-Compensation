@@ -1,23 +1,29 @@
-# SPECS Optical Compensation Layer
+# Adaptive Optical Compensation
 
-- **Version:** 2.0.0
+- **Version:** 2.1.0
 - **Author:** Don M. Feeney Jr.
 - **ORCID:** [0009-0003-1350-4160](https://orcid.org/0009-0003-1350-4160)
-- **DOI:** [10.5281/zenodo.22102285](https://doi.org/10.5281/zenodo.22102285)
+- **Foundational research DOI (original archival publication):** [10.5281/zenodo.22102285](https://doi.org/10.5281/zenodo.22102285)
 
 ## Abstract
 
-The SPECS Optical Compensation Layer is a dependency-light reference pipeline
-for converting camera and lens calibration into GPU correction parameters. A
+This research investigates radial–tangential distortion, geometric
+invariance, inverse approximation and mathematically certified inversion.
+The reference pipeline translates camera and lens calibration into
+GPU correction parameters. A
 standard-library-only Python module validates Brown–Conrady coefficients and
 camera transforms, then writes a JSON interchange file. A C++17 library reads
 that file, manages shader parameters, and exposes a callback-driven render loop.
-GLSL 3.30 shaders perform radial and tangential inverse mapping.
+GLSL 3.30 shaders apply a direct radial and tangential inverse approximation.
+An optional offline module uses sufficient conditioning bounds and exact
+rational residual-ball criteria to certify inverse existence, uniqueness
+on a declared disk and coordinate error. Synthetic comparisons quantify
+the behavior of the inverse approximation and iterative methods.
 
-The repository deliberately stops at the integration boundary. It does not
-provide a device SDK adapter, graphics-context creation, OpenGL function
-loading, or calibration measurement. Applications supply those facilities
-through narrow interfaces.
+Applications supply the device SDK, graphics context, OpenGL functions
+and calibration measurements. The mathematical results are conditional on
+the declared model. Their computational evaluation does not establish
+physical optical performance.
 
 ## 1. Architecture
 
@@ -101,9 +107,9 @@ The reference shaders use the direct inverse approximation
 $$x'=\frac{x-x_t}{\max(d,10^{-6})}, \qquad
 y'=\frac{y-y_t}{\max(d,10^{-6})}.$$
 
-The lower bound prevents division by zero. This approximation is intentionally
-small and deterministic; it is not an iterative inversion. Integrators should
-validate its accuracy against their lens model and calibration domain.
+The denominator floor prevents division by zero. It does not establish
+invertibility or bound the geometric inverse error. The expression evaluates
+one approximate inverse; accuracy depends on the distortion model and domain.
 
 The vertex shader applies correction and the supplied projection to geometry.
 The fragment shader converts UV coordinates from `[0,1]` to centered `[-1,1]`
@@ -111,6 +117,23 @@ space, applies correction, and converts back for sampling. Eye offsets are
 included dynamically. Applications choose geometry and texture state
 appropriate to whether they need geometry correction, image resampling, or the
 combined reference behavior.
+
+### 3.1. Offline certified inversion
+
+The optional [inverse study](research/inverse/README.md) establishes a sufficient
+positive strong-monotonicity margin on a closed source disk by cubic Bernstein
+subdivision and rational arithmetic. A guarded Newton search proposes
+candidates. Exact squared residual and disk-containment checks then establish
+existence and uniqueness on the disk and bound the represented input's
+inverse-coordinate error. A nonpositive margin or unsuccessful search leaves
+the property unresolved. For positive-margin models, the outer image bound
+can also establish that a target has no preimage in the disk.
+
+The study derives its runtime formula from the pinned v2.0.0 renderer
+baseline described in [the historical release record](docs/RELEASE_2.0.0.md).
+The solver and audit operate offline, independently of GLSL execution. See the
+[2.1.0 release notes](docs/RELEASE_2.1.0.md) for comparative evidence and
+qualification boundaries.
 
 ## 4. Native integration contract
 
@@ -177,9 +200,9 @@ latency depends on device capture, context and driver behavior, texture
 transfer, presentation, and the host's synchronization strategy. Integrators
 must measure the complete deployed system.
 
-This project is a reference implementation, not a medical device or a complete
-wearable application. It does not characterize a lens, assess visual safety,
-or validate calibration quality. Production users are responsible for
+The investigation is limited to the modeled coordinate transformations and
+software verification. No physical lens measurements or human-subject data
+were collected, and no clinical validation is asserted. Integrators remain responsible for
 hardware-specific verification, out-of-range sampling behavior, numerical
 bounds, per-eye configuration, fail-safe behavior, and all applicable safety
 and regulatory requirements.
@@ -197,5 +220,7 @@ ctest --test-dir build --output-on-failure
 python -m unittest discover -s tests -p 'test_*.py'
 ```
 
-Version 2.0.0 is declared by the CMake project, public C++ version constants,
-the citation metadata, and the changelog.
+Version 2.1.0 is declared by the CMake project, public C++ version constants,
+the citation metadata, and the changelog. The public C++ and CMake identifiers
+retain their historical names for compatibility. The original research DOI
+and archived revision identities remain unchanged.
