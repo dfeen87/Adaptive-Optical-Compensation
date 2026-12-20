@@ -1,11 +1,13 @@
 cff-version: 1.2.0
+message: "Please cite this software using the metadata in this file."
 title: "Adaptive Optical Compensation"
 version: "2.1.0"
 date-released: "2026-12-20"
 authors:
   - family-names: "Feeney"
     given-names: "Don Michael"
-    affiliation: "Bright Acts: People's Coin"
+    name-suffix: "Jr."
+    affiliation: "Independent Researcher"
     orcid: "https://orcid.org/0009-0003-1350-4160"
 
 abstract: >
