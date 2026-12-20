@@ -1,0 +1,225 @@
+{
+  "controls": [
+    {
+      "c": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "candidate": [
+        1.25,
+        0.0
+      ],
+      "margin": 1.0,
+      "name": "boundary_exact",
+      "shader_denominator": 1.0,
+      "status": "certified",
+      "steps": 0,
+      "target": [
+        1.25,
+        0.0
+      ]
+    },
+    {
+      "c": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "candidate": null,
+      "margin": 1.0,
+      "name": "one_ulp_beyond",
+      "shader_denominator": 1.0,
+      "status": "outside_image",
+      "steps": 0,
+      "target": [
+        1.2500000000000002,
+        0.0
+      ]
+    },
+    {
+      "c": [
+        -0.5,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "candidate": null,
+      "margin": -1.34375,
+      "name": "positive_D_fold",
+      "shader_denominator": 0.8648,
+      "status": "no_margin",
+      "steps": 0,
+      "target": [
+        0.52,
+        0.0
+      ]
+    },
+    {
+      "c": [
+        -1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "candidate": null,
+      "margin": -3.6875,
+      "name": "clamp_active",
+      "shader_denominator": 0.0,
+      "status": "no_margin",
+      "steps": 0,
+      "target": [
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "c": [
+        -0.21333333119999998,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "candidate": [
+        1.2000000000000004,
+        0.0
+      ],
+      "margin": 1.0000000112697638e-08,
+      "name": "near_singular_interior",
+      "shader_denominator": 0.8525526509188572,
+      "status": "stalled",
+      "steps": 8,
+      "target": [
+        0.8313600036864001,
+        0.0
+      ]
+    },
+    {
+      "c": [
+        -0.21333333119999998,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "candidate": [
+        1.2499899999981512,
+        0.0
+      ],
+      "margin": 1.0000000112697638e-08,
+      "name": "near_singular_edge",
+      "shader_denominator": 0.8518518518803317,
+      "status": "stalled",
+      "steps": 20,
+      "target": [
+        0.8333333374199002,
+        0.0
+      ]
+    },
+    {
+      "c": [
+        -0.21,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "candidate": null,
+      "margin": 0.015625000000000035,
+      "name": "outside_contracted_image",
+      "shader_denominator": 0.83921875,
+      "status": "outside_image",
+      "steps": 0,
+      "target": [
+        0.875,
+        0.0
+      ]
+    },
+    {
+      "c": [
+        0.25,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "candidate": [
+        1.1347284533618458,
+        0.0
+      ],
+      "margin": 1.0,
+      "name": "expanded_image",
+      "shader_denominator": 1.5625,
+      "status": "certified",
+      "steps": 4,
+      "target": [
+        1.5,
+        0.0
+      ]
+    }
+  ],
+  "target_offsets": [
+    {
+      "counts": {
+        "certified": 91,
+        "outside_image": 4,
+        "stalled": 5
+      },
+      "offset": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "counts": {
+        "certified": 90,
+        "outside_image": 4,
+        "stalled": 6
+      },
+      "offset": [
+        0.03,
+        -0.02
+      ]
+    },
+    {
+      "counts": {
+        "certified": 84,
+        "outside_image": 12,
+        "stalled": 4
+      },
+      "offset": [
+        0.25,
+        0.0
+      ]
+    },
+    {
+      "counts": {
+        "certified": 73,
+        "outside_image": 26,
+        "stalled": 1
+      },
+      "offset": [
+        0.5,
+        0.0
+      ]
+    },
+    {
+      "counts": {
+        "certified": 59,
+        "outside_image": 39,
+        "stalled": 2
+      },
+      "offset": [
+        0.5,
+        0.5
+      ]
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "accurate": {
+    "checked": 2550,
+    "fixed24": 1833,
+    "fixed5": 362,
+    "newton": 2519,
+    "shader": 166
+  },
+  "method_outputs": 12750,
+  "outside_disk": {
+    "checked": 0,
+    "fixed24": 133,
+    "fixed5": 3,
+    "newton": 10,
+    "shader": 74
+  },
+  "passed": {
+    "checked": 2550,
+    "fixed24": 1807,
+    "fixed5": 350,
+    "newton": 2447,
+    "shader": 166
+  },
+  "reference_error_limit": "1e-55",
+  "trials": 2550
+}

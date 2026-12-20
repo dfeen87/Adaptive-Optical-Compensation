@@ -65,3 +65,80 @@ Test malformed inputs and altered certificates. Quantify forward residual,
 inverse error, iteration count, outcome, and timing separately. Keep the
 precision reference outside timed regions. Replay deterministic outputs from
 a clean checkout and record environment-specific timings separately.
+
+## Stage 2. Implementation and replay
+
+Run from the repository root with CPython 3.10 or newer. No packages are needed.
+
+    python3 -m unittest discover -s tests -p 'test_*.py'
+    python3 -m research.inverse.study results --timing
+    python3 -m research.inverse.audit results > results/audit.json
+
+The optional timing pass writes machine-specific samples separately. Omit
+--timing for deterministic replay. The published run used CPython 3.12.14
+on arm64 Darwin. Compare results/summary.json, models.json, trials.jsonl,
+probes.json and audit.json with the recorded hashes in evidence/numerical.sha256
+from inside the results directory. Exact file identity is environment-specific.
+The audit recomputes the enclosures and accuracy classifications independently.
+
+    from research.inverse.solver import Model, solve, verify
+    model = Model((-.12, .03, .005, .008, -.006))
+    target = (.1, -.4)
+    result = solve(model, target)
+    if verify(model, target, result):
+        print(result.point, result.bound_squared)
+
+The checker uses exact fractions for the represented inputs. The upper norm
+of q is the ceiling on a 2^-80 grid. The search starts at w or its radial
+projection into the disk and tries up to 24 Newton updates. Each step tries
+the full increment and at most 24 halvings, requiring an in-disk candidate
+and strict floating residual decrease. The exact checker rechecks disk
+membership including points numerically rounded to the edge. The outer image
+test uses m > 0, hence increasing g(r) = r D(r²), and the triangle inequality
+to reject ||w|| > R D(R²) + 3 R² upper_norm(q).
+
+Only certified carries a proved error bound. outside_image proves exclusion
+by the outer test. no_margin, stalled, budget, outside_disk (a candidate),
+unresolved_boundary, insufficient_accuracy and numerical_failure are
+inconclusive. Malformed inputs raise ValueError. Treat coefficient values
+and the radius as input, and reconstruct Model before checking external data.
+
+## Stage 3. Experimental record
+
+The Cartesian product in study.grid spans 216 parameter sets. The direct
+sign bound qualified 116. Cubic subdivision qualified all 116 and 34 more.
+No inverse rates are extrapolated to the remaining 66. Each positive-margin
+set supplies 17 rounded forward targets. Of these 2,550 targets, 715 were
+outside the source disk in target coordinates. Source and image differ.
+
+| Method | Error ≤ 1e-10 | Passes same exact check | Median µs per call |
+| --- | ---: | ---: | ---: |
+| Shader expression on CPU | 166 | 166 | 1.15 |
+| Five fixed-point updates | 362 | 350 | 2.54 |
+| 24 fixed-point updates | 1,833 | 1,807 | 9.72 |
+| Plain Newton | 2,519 | 2,447 | 3.78 |
+| Guarded Newton with check | 2,550 | 2,550 | 83.65 |
+
+The baseline fixed-point update is (w−T(z))/D(z), initialized at w.
+This is a local implementation of the five-coefficient recurrence, related
+to [OpenCV undistortPoints](https://github.com/opencv/opencv/blob/fc1a15626226609babd128e043cf7c4e32f567ca/modules/calib3d/src/undistort.dispatch.cpp#L378-L388).
+No OpenCV runtime or GPU is timed. Plain Newton starts at w and stops at
+residual 1e-10 or 24 updates. All baseline outputs are checked afterwards,
+outside their timed calls. The checked method pays for its own check.
+Times are medians of 14 full-pass averages in rotated order after one warmup.
+Separate median calibration setup and check-only costs were 677 and 72.14 µs.
+
+Plain Newton met the residual criterion in every case. Ten candidates fell
+outside the source disk, including model 195 at source (1.249,0), where the
+residual was 3.59e-15 and the error was 3.79. The remaining 21 accuracy misses
+were in the disk. Neither the grid nor timing measurements imply uniform
+convergence. Two near-singular controls stalled. Of 500 independently offset
+targets, 397 were certified, 85 provably outside the image and 18 unresolved.
+
+The independent audit uses exact de Casteljau subdivision to verify the
+margins. It encloses every 80-digit finite-difference reference to 1e-55
+using rational polynomial evaluation, then checks the error classifications
+by the triangle inequality. Numerical data and recorded timings are in
+evidence/. The raw trials regenerate via the commands above and are included
+in the manuscript supplement. No hardware, optical or perceptual measurements
+are implied.
